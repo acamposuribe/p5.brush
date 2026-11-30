@@ -185,9 +185,10 @@ export function add(name, params) {
     if (typeof params.tip !== "function") {
       throw new Error(`Brush "${name}" is type "custom" but is missing a tip function.`);
     }
-    // Rasterise the tip once into a 500×500 P2D buffer.
-    // Users draw in a 100×100 coordinate space (origin at centre);
-    // dark fills/strokes → high opacity, light/white → transparent.
+    // Rasterise the tip once, 5 texture px per unit, within ±50 units of the
+    // origin. Units are logical px at stroke weight 1, so the stamp is the
+    // drawing's size and the brush's weight is set from it.
+    // Dark fills/strokes → high opacity, light/white → transparent.
     const key = `custom::${name}`;
     invalidateTexEntry(key); // discard stale GPU texture if tip changed
     const g = createTipSurface(500, 500);
@@ -198,13 +199,30 @@ export function add(name, params) {
     g.translate(250, 250); // centre origin
     g.scale(5); // 100 user units → 500 px
     g.noStroke();
+    g.fill(0); // ink by default: the surface's own default fill is white, which draws nothing
     try {
       params.tip(g);
     } finally {
       g.pop();
     }
     T.imageToWhite(g); // dark → high alpha, RGB → white for tint
-    T.tips.set(key, g);
+    // Crop to the smallest square around the origin that holds the ink, so
+    // stamps are no larger than the tip (rotation turns it about the origin).
+    let reach = 0;
+    for (let y = 0; y < 500; y++) {
+      for (let x = 0; x < 500; x++) {
+        if (g.pixels[4 * (y * 500 + x) + 3] > 2) {
+          reach = Math.max(reach, Math.abs(x + 0.5 - 250), Math.abs(y + 0.5 - 250));
+        }
+      }
+    }
+    const half = Math.min(250, Math.ceil(reach + 1));
+    const tipImage = createTipSurface(2 * half, 2 * half);
+    tipImage.pixelDensity(1);
+    tipImage.drawingContext.setTransform(1, 0, 0, 1, 0, 0);
+    tipImage.drawingContext.drawImage(g.canvas, 250 - half, 250 - half, 2 * half, 2 * half, 0, 0, 2 * half, 2 * half);
+    params.weight = reach > 0 ? (2 * half) / 5 : 0;
+    T.tips.set(key, tipImage);
     params.tipKey = key;
     list.set(name, { param: params, colors: [], buffers: [] });
     return;

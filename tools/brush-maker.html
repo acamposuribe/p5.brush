@@ -722,7 +722,7 @@
     <div id="tip-section" style="display:none">
       <div class="section-label">Tip Function</div>
       <p class="tip-help">
-        This function draws the actual brush tip in a centered <span style="color:var(--accent)">100×100</span> space.
+        This function draws the actual brush tip around the origin, in pixels at stroke weight 1, within <span style="color:var(--accent)">±50</span>: the tip's size is the brush's size.
         Use regular p5 drawing commands like <span style="color:var(--code-text)">fill()</span>,
         <span style="color:var(--code-text)">rect()</span>, <span style="color:var(--code-text)">circle()</span>,
         or <span style="color:var(--code-text)">rotate()</span>. Dark marks become opaque ink;
@@ -1129,7 +1129,7 @@ function updateTypeUI() {
   const ranges = SLIDER_RANGES[params.type];
 
   document.getElementById('brush-type').value = params.type;
-  document.getElementById('weight-row').style.display = '';
+  document.getElementById('weight-row').style.display = isCustom ? 'none' : ''; // a custom tip's size is its drawing
   document.getElementById('rotate-row').style.display = (isCustom || isImage) ? '' : 'none';
   document.getElementById('marker-tip-row').style.display = showMarkerTip ? 'flex' : 'none';
   document.getElementById('noise-row').style.display = 'flex';

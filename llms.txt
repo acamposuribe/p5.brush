@@ -358,7 +358,7 @@ How to structure a sketch or app so p5.brush stays fast and stable:
 | `opacity` | Mark opacity 0–255 |
 | `spacing` | Stamp gap along stroke (1 = no overlap) |
 | `pressure` | `[start, end]` or `[start, mid, end]` or `(t) => value` |
-| `tip` | `"custom"` type. **p5 build**: `(_m) => { ... }` where `_m` is a `p5.Graphics` — any p5 command works. **Standalone build**: `_m` is a minimal 2D-canvas wrapper — same method names but colors must be a grayscale number or CSS string (no `p5.Color`), and `rotate()` always takes radians. Draw in a 100×100 unit space, origin at centre. Dark = opaque, white = transparent. |
+| `tip` | `"custom"` type. **p5 build**: `(_m) => { ... }` where `_m` is a `p5.Graphics` — any p5 command works. **Standalone build**: `_m` is a minimal 2D-canvas wrapper — same method names but colors must be a grayscale number or CSS string (no `p5.Color`), and `rotate()` always takes radians. Units are px at stroke weight 1, origin at centre, within ±50; the drawing sets the brush's size (`weight` is ignored). Dark = opaque, white = transparent. |
 | `image` | `"image"` type: `{ src: "./tip.jpg" }` |
 | `rotate` | `"none"`, `"natural"`, `"random"` |
 | `markerTip` | `"marker"`, `"custom"`, `"image"` only. Boolean, default `true`. Set `false` to disable soft tip buildup at stroke ends. |

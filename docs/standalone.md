@@ -355,7 +355,7 @@ In the p5 build, the `tip` function receives a real `p5.Graphics` object so any 
 
 ### Coordinate space
 
-The tip surface is 500×500 px internally but the user-facing coordinate space is **100×100 units with the origin at the centre** (the library applies a ×5 scale and a translate to the centre automatically). Draw within roughly ±50 units.
+Units are **pixels at stroke weight 1, with the origin at the centre**; draw within ±50. The tip's drawing is the brush's size (its `weight` is ignored), scaled by the stroke weight and pressure. Internally it is rasterised at 5× and cropped to the ink.
 
 **Dark fills → high opacity. Light/white → transparent.** The library converts the tip to a white-tinted mask so it can be tinted with any brush color at draw time.
 

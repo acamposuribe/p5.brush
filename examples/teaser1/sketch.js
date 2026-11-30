@@ -66,7 +66,6 @@ async function setup() {
     // https://acamposuribe.github.io/p5.brush/tools/brush-maker.html
     brush.add("watercolor", {
         type:    "custom",
-        weight:  10,
         scatter: 1.05,
         opacity: 9,
         spacing: 0.3,
@@ -74,8 +73,8 @@ async function setup() {
         rotate:  "natural",
         tip: (_m) => {
             _m.fill(0, 200)
-            _m.rect(-20, -20, 50, 50)
-            _m.rect(25, 25, 20, 20)
+            _m.rect(-2, -2, 5, 5)
+            _m.rect(2.5, 2.5, 2, 2)
         },
     });
 
