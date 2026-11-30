@@ -135,9 +135,17 @@ void main() {
     // so the ink per logical area does not depend on pixel density.
     float footprint = max(u_sizeScale * diameter, 0.5 * u_density);
     float raster = max(footprint, 1.0);
+    float coverage = (footprint * footprint) / (raster * raster);
+    // Spray keeps its specks crisp: rather than fading every sub-pixel dot,
+    // it keeps that share of them at full alpha, for the same ink per area.
+    if (u_type == 1 && coverage < 1.0) {
+        uint k = pcg(s ^ (uint(dot) * 2246822519u + 7u));
+        if (rand(k) >= coverage) { cull(); return; }
+        coverage = 1.0;
+    }
     gl_Position = u_matrix * vec4(screen, 0.0, 1.0);
     gl_PointSize = raster;
-    v_alpha = alpha / 255.0 * (footprint * footprint) / (raster * raster);
+    v_alpha = alpha / 255.0 * coverage;
     v_rest = (u_type == 2 && a_steps.y == 0.0) ? 1.0 : 0.0;
     v_seed = pcg(s ^ 0x9e3779b9u);
     vec2 travel = vec2(dir.x, -dir.y);
